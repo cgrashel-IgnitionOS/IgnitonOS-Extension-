@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IgnitionOS</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <div class="sidebar">
+    <header class="top-bar">
+      <div class="brand">IgnitionOS</div>
+      <div class="status-area">
+        <div id="connection-badge" class="status-pill disconnected">
+          <span class="status-dot"></span>
+          <span id="status-text">Not Connected</span>
+        </div>
+        <button id="settings-btn" class="icon-btn" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="settings-panel" class="panel hidden">
+      <div class="panel-header">
+        <h2>Settings</h2>
+        <button id="close-settings" class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Extension ID</span>
+        <code id="display-ext-id" class="setting-value">—</code>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Connection ID</span>
+        <code id="display-conn-id" class="setting-value">—</code>
+      </div>
+      <button id="unpair-btn" class="btn btn-destructive btn-full">Unpair Extension</button>
+    </div>
+
+    <main class="content">
+      <section id="pairing-screen" class="screen">
+        <div class="screen-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <h1>Pair your account</h1>
+        <p class="subtitle">Enter the 6-character code from your IgnitionOS dashboard</p>
+        <div class="input-wrapper">
+          <input type="text" id="pairing-code" class="input-code" placeholder="ABC123" maxlength="6" autocomplete="off" spellcheck="false">
+        </div>
+        <p id="pair-error" class="error-text hidden"></p>
+        <button id="pair-btn" class="btn btn-primary btn-full">Pair Extension</button>
+        <p class="hint">Codes expire in 10 minutes</p>
+      </section>
+
+      <section id="main-screen" class="screen hidden">
+        <div class="page-info">
+          <span class="page-label">Current page</span>
+          <span id="current-domain" class="page-domain">—</span>
+        </div>
+
+        <div class="section">
+          <button id="scrape-btn" class="btn btn-primary btn-full btn-large">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Scrape this page
+          </button>
+        </div>
+
+        <div class="section photos-section">
+          <div class="photos-header">
+            <h4>Photos</h4>
+            <span id="photo-count" class="photo-badge">0 photos</span>
+          </div>
+          <div id="photo-drop-zone" class="photo-drop-zone">
+            <div id="photo-grid" class="photo-grid"></div>
+            <div id="drop-overlay" class="drop-overlay hidden">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Drop photos here</span>
+            </div>
+            <p class="drop-hint">Drag photos here from any website</p>
+          </div>
+          <p id="photo-warning" class="warning-text hidden"></p>
+        </div>
+
+        <div id="vehicle-form" class="section hidden">
+          <div class="section-header">
+            <h3 class="section-title">Vehicle Details</h3>
+          </div>
+          <div class="form-grid">
+            <div class="form-field full-width">
+              <div class="field-header"><label>Title</label><button class="btn-copy" data-field="field-title" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-title" class="field-status"></span></div>
+              <input type="text" id="field-title" class="input-field" placeholder="e.g. 2020 Honda Accord">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Year</label><button class="btn-copy" data-field="field-year" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-year" class="field-status"></span></div>
+              <input type="text" id="field-year" class="input-field" placeholder="2020">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Price</label><button class="btn-copy" data-field="field-price" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-price" class="field-status"></span></div>
+              <input type="text" id="field-price" class="input-field" placeholder="25000">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Make</label><button class="btn-copy" data-field="field-make" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-make" class="field-status"></span></div>
+              <input type="text" id="field-make" class="input-field" placeholder="Honda">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Model</label><button class="btn-copy" data-field="field-model" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-model" class="field-status"></span></div>
+              <input type="text" id="field-model" class="input-field" placeholder="Accord">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Trim</label><button class="btn-copy" data-field="field-trim" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-trim" class="field-status"></span></div>
+              <input type="text" id="field-trim" class="input-field" placeholder="EX-L">
+            </div>
+            <div class="form-field">
+              <div class="field-header"><label>Mileage</label><button class="btn-copy" data-field="field-mileage" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-mileage" class="field-status"></span></div>
+              <input type="text" id="field-mileage" class="input-field" placeholder="45000">
+            </div>
+            <div class="form-field full-width">
+              <div class="field-header"><label>VIN</label><button class="btn-copy" data-field="field-vin" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><span id="status-vin" class="field-status"></span></div>
+              <input type="text" id="field-vin" class="input-field mono" placeholder="1HGCV1F34LA123456" maxlength="17">
+            </div>
+            <div class="form-field full-width">
+              <div class="field-header">
+                <label>Description</label>
+                <div class="field-actions">
+                  <button class="btn-copy" data-field="field-description" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button id="ai-description-btn" class="btn-ai" title="Generate AI Description">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    AI
+                  </button>
+                </div>
+              </div>
+              <textarea id="field-description" class="input-field textarea" placeholder="Vehicle description..." rows="3"></textarea>
+              <p id="ai-status" class="ai-status hidden"></p>
+            </div>
+          </div>
+
+          <button id="post-btn" class="btn btn-primary btn-full btn-large" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            Open Facebook & Prefill
+          </button>
+          <p class="hint center">You will manually click Post on Facebook</p>
+        </div>
+
+        <div id="posting-progress" class="section hidden">
+          <h3 class="section-title">Posting to Facebook</h3>
+          <div class="progress-list">
+            <div id="step-open" class="progress-step"><span class="step-icon pending"></span><span>Opening Marketplace...</span></div>
+            <div id="step-fill" class="progress-step"><span class="step-icon pending"></span><span>Filling fields...</span></div>
+            <div id="step-photos" class="progress-step"><span class="step-icon pending"></span><span>Uploading photos...</span></div>
+            <div id="step-ready" class="progress-step"><span class="step-icon pending"></span><span>Ready — click Post in Facebook</span></div>
+          </div>
+        </div>
+
+        <div id="outcome-section" class="section hidden">
+          <h3 class="section-title">Report Outcome</h3>
+          <p class="section-subtitle">Did you successfully post this listing?</p>
+          <div class="btn-row">
+            <button id="outcome-completed" class="btn btn-success"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Completed</button>
+            <button id="outcome-failed" class="btn btn-destructive"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Failed</button>
+          </div>
+          <div class="form-field">
+            <label>Notes (optional)</label>
+            <textarea id="outcome-notes" class="input-field textarea" placeholder="Any observations..." rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="version">v2.1.0</span>
+    </footer>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

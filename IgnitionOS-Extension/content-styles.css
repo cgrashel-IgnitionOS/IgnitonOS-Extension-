@@ -1,0 +1,6 @@
+/* IgnitionOS Content Script Styles */
+/* Injected into Facebook Marketplace pages */
+
+#ignitionos-notification {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
