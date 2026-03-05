@@ -428,6 +428,17 @@ body {
 .ai-status.success { background: var(--success-bg); color: var(--success); }
 .ai-status.error { background: var(--error-bg); color: var(--error); }
 
+.scrape-status {
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.scrape-status.success { background: var(--success-bg); color: var(--success); }
+.scrape-status.warning { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+.scrape-status.error { background: var(--error-bg); color: var(--error); }
+
 .vin-badge {
   display: inline-flex;
   align-items: center;

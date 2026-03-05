@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await init();
   setupEventListeners();
   startUrlMonitor();
+  validatePostButton(); // Set initial hint state
 });
 
 async function init() {
@@ -46,18 +47,30 @@ function setupEventListeners() {
   document.getElementById('post-btn').addEventListener('click', handlePost);
   document.getElementById('outcome-completed').addEventListener('click', () => reportOutcome('attempt_completed'));
   document.getElementById('outcome-failed').addEventListener('click', () => reportOutcome('attempt_failed'));
+  document.getElementById('new-listing-btn').addEventListener('click', resetForNewListing);
   document.getElementById('ai-description-btn').addEventListener('click', handleAIDescription);
-  
+
+  // Auto-submit pairing on Enter key or when 6 chars are typed
+  const pairingInput = document.getElementById('pairing-code');
+  pairingInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handlePair();
+  });
+  pairingInput.addEventListener('input', (e) => {
+    const val = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    e.target.value = val;
+    if (val.length === 6) handlePair();
+  });
+
   // Copy buttons - delegate from parent
   document.querySelectorAll('.btn-copy').forEach(btn => {
     btn.addEventListener('click', handleCopyField);
   });
-  
+
   // Enable/disable post button based on required fields
   ['field-title', 'field-year', 'field-make', 'field-model', 'field-price'].forEach(id => {
     document.getElementById(id).addEventListener('input', validatePostButton);
   });
-  
+
   // Drag-and-drop for photos
   setupPhotoDragDrop();
 }
@@ -273,31 +286,61 @@ async function handleScrape() {
   const btn = document.getElementById('scrape-btn');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner-inline"></span> Scraping...';
-  
+  hideScrapeStatus();
+
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    
+
     const results = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: scrapeVehicleListing
     });
-    
+
     if (results && results[0]?.result) {
       state.scrapedData = results[0].result;
       state.scrapedData.sourceUrl = tab.url;
       state.scrapedData.sourceDomain = state.currentDomain;
-      
+
       displayScrapedData(state.scrapedData);
-      
+
+      // Show what was found
+      const found = ['year', 'make', 'model', 'price', 'mileage', 'vin']
+        .filter(f => state.scrapedData[f]).length;
+      const photoCount = state.scrapedData.images.length;
+      if (found > 0 || photoCount > 0) {
+        showScrapeStatus('success', `Found ${found} fields · ${photoCount} photo${photoCount !== 1 ? 's' : ''}`);
+      } else {
+        showScrapeStatus('warning', 'No data detected — try filling fields manually');
+      }
+
       // Send to IgnitionOS for tracking
       await ingestListing(state.scrapedData);
+    } else {
+      showScrapeStatus('warning', 'Page returned no data — fill fields manually');
     }
   } catch (err) {
     console.error('[IgnitionOS] Scrape error:', err);
+    showScrapeStatus('error', 'Scrape failed — refresh the page and try again');
   }
-  
+
   btn.disabled = false;
   btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Scrape this page';
+}
+
+function showScrapeStatus(type, message) {
+  const el = document.getElementById('scrape-status');
+  if (!el) return;
+  el.className = `scrape-status ${type}`;
+  el.textContent = message;
+  el.classList.remove('hidden');
+  if (type === 'success') {
+    setTimeout(() => el.classList.add('hidden'), 5000);
+  }
+}
+
+function hideScrapeStatus() {
+  const el = document.getElementById('scrape-status');
+  if (el) el.classList.add('hidden');
 }
 
 // Multi-strategy vehicle scraper - works on any site
@@ -556,18 +599,26 @@ function scrapeVehicleListing() {
   return data;
 }
 
+const REQUIRED_FIELDS = new Set(['title', 'year', 'make', 'model', 'price']);
+
 function displayScrapedData(data) {
   document.getElementById('vehicle-form').classList.remove('hidden');
-  
+
   const fields = ['title', 'year', 'make', 'model', 'trim', 'price', 'mileage', 'vin', 'description'];
-  
+
   fields.forEach(field => {
     const input = document.getElementById(`field-${field}`);
     const status = document.getElementById(`status-${field}`);
-    
+
     if (input) input.value = data[field] || '';
     if (status) {
-      status.className = data[field] ? 'field-status valid' : 'field-status invalid';
+      if (data[field]) {
+        status.className = 'field-status valid';
+      } else if (REQUIRED_FIELDS.has(field)) {
+        status.className = 'field-status invalid';
+      } else {
+        status.className = 'field-status';
+      }
     }
   });
   
@@ -649,9 +700,23 @@ function validatePostButton() {
   const model = document.getElementById('field-model').value.trim();
   const price = document.getElementById('field-price').value.trim();
   const hasPhotos = state.scrapedData?.images?.length > 0;
-  
+
   const isValid = title && year && make && model && price && hasPhotos;
   document.getElementById('post-btn').disabled = !isValid;
+
+  const hint = document.getElementById('post-btn-hint');
+  if (!hint) return;
+
+  if (isValid) {
+    hint.textContent = 'You will manually click Post on Facebook';
+  } else {
+    const missing = [];
+    if (!hasPhotos) missing.push('photos');
+    if (!title) missing.push('title');
+    if (!year || !make || !model) missing.push('year/make/model');
+    if (!price) missing.push('price');
+    hint.textContent = `Missing: ${missing.join(', ')}`;
+  }
 }
 
 function getFormData() {
@@ -805,6 +870,35 @@ async function reportOutcome(attemptResult) {
   btn.innerHTML = attemptResult === 'attempt_completed' 
     ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Completed'
     : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Failed';
+}
+
+function resetForNewListing() {
+  // Hide outcome and vehicle form
+  document.getElementById('outcome-section').classList.add('hidden');
+  document.getElementById('vehicle-form').classList.add('hidden');
+  document.getElementById('outcome-notes').value = '';
+  hideScrapeStatus();
+
+  // Clear state
+  state.scrapedData = null;
+  state.queueItemId = null;
+
+  // Clear form fields
+  ['title', 'year', 'make', 'model', 'trim', 'price', 'mileage', 'vin', 'description'].forEach(field => {
+    const el = document.getElementById(`field-${field}`);
+    if (el) el.value = '';
+    const status = document.getElementById(`status-${field}`);
+    if (status) status.className = 'field-status';
+  });
+
+  // Clear photos
+  document.getElementById('photo-grid').innerHTML = '';
+  document.getElementById('photo-count').textContent = '0 photos';
+
+  validatePostButton();
+
+  // Scroll to top
+  document.querySelector('.content').scrollTop = 0;
 }
 
 function showError(id, msg) {

@@ -63,6 +63,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             Scrape this page
           </button>
+          <p id="scrape-status" class="scrape-status hidden"></p>
         </div>
 
         <div class="section photos-section">
@@ -138,7 +139,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
             Open Facebook & Prefill
           </button>
-          <p class="hint center">You will manually click Post on Facebook</p>
+          <p id="post-btn-hint" class="hint center"></p>
         </div>
 
         <div id="posting-progress" class="section hidden">
@@ -162,6 +163,10 @@
             <label>Notes (optional)</label>
             <textarea id="outcome-notes" class="input-field textarea" placeholder="Any observations..." rows="2"></textarea>
           </div>
+          <button id="new-listing-btn" class="btn btn-secondary btn-full" style="margin-top:8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Start New Listing
+          </button>
         </div>
       </section>
     </main>
